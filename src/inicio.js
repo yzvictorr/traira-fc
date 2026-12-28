@@ -64,9 +64,10 @@ function espera() {
   <div class="dir"><section class="ficha"><div class="lin"><h2>Quem está na sala</h2><b class="cont">${n} de 16</b></div><div class="quadro">${S.players.map(p => `<div class="crach ${onl(p.pid) ? "" : "off"}" data-key="c${p.pid}" style="--c:${p.color}">${rosto(p)}<b>${esc(p.name)}</b>${p.pid === S.hostPid ? "<small>Anfitrião</small>" : ""}${h && p.pid !== MYPID ? `<button class="tira" data-a="expulsa" data-p="${p.pid}" aria-label="Tirar ${esc(p.name)}">${ic("x")}</button>` : ""}</div>`).join("")}</div>
   <div class="lin conv"><button class="bt pri" data-a="convida">${ic("link")} Convidar</button><button class="bt" data-a="modal" data-m="qr">QR code</button><button class="lk" data-a="stream">${UI.stream ? "Mostrar código" : "Esconder código"}</button></div>
   ${h ? `<button class="bt pri gde" data-a="comecar" ${falta > 0 ? "disabled" : ""}>${falta > 0 ? `Falta${falta > 1 ? "m" : ""} ${sN(falta, "pessoa", "pessoas")}` : "Começar"}</button>` : `<p class="aguarda">Esperando ${esc(pl(S.hostPid).name)} começar${falta > 0 ? `. Falta${falta > 1 ? "m" : ""} ${sN(falta, "pessoa", "pessoas")}` : ""}.</p>`}</section>
-  ${st.modo === "comprado" ? `<section class="ficha dic"><h3>Enquanto a galera chega</h3><p id="dicat">${DICAS[Math.floor(Date.now() / 8000) % DICAS.length]}</p></section>` : ""}${chat()}</div></main>`;
+  <section class="ficha dic"><h3>Enquanto a galera chega</h3><p id="dicat">${dicaVez()}</p></section>${chat()}</div></main>`;
 }
-setInterval(() => { const e = $("#dicat"), t = DICAS[Math.floor(Date.now() / 8000) % DICAS.length]; if (e && e.textContent !== t) e.textContent = t; }, 1000);
+function dicaVez() { const L = S && S.settings.modo === "rebaixados" ? DICAS_R : DICAS; return L[Math.floor(Date.now() / 8000) % L.length]; }
+setInterval(() => { const e = $("#dicat"), t = dicaVez(); if (e && e.textContent !== t) e.textContent = t; }, 1000);
 /* ---------- decoração: cada pessoa coloca até 3 objetos, em qualquer sala ---------- */
 const NA_PAREDE = [1, 4, 5, 12, 13];
 function decorar() {

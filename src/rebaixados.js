@@ -29,7 +29,7 @@ function start(S, t) {
   S.role = {}; shuffle(ids.slice()).slice(0, qtdTraidores(n, S.settings.tr)).forEach(pid => { S.role[pid] = 1; });
   S.round = 0; S.game++; S.nivel = {}; S.crise = {}; SETORES.forEach(d => { S.nivel[d] = CASA_INI; S.crise[d] = 0; });
   S.caixa = Math.ceil(n * .6); S.susp = {}; S.usou = {}; S.mala = {}; S.priv = {}; S.hist = []; S.reuFeita = 0; S.ligou = {}; S.st = {}; S.usados = []; S.nots = shuffle(NOTICIAS.map((_, i) => i));
-  ids.forEach(pid => { S.st[pid] = { pagou: 0, gamb: 0, ok: 0, empurrou: 0, sab: 0, plant: 0, certo: 0, susp: 0 }; });
+  ids.forEach(pid => { S.st[pid] = { pagou: 0, gamb: 0, ok: 0, empurrou: 0, sab: 0, plant: 0, susp: 0 }; });
   // a tabela já vem com a pontuação final de cada rival sorteada; o que muda é em quais rodadas eles pontuam
   const corte = R * (S.settings.tr === "nenhum" ? 1.7 : META), alvo = [corte * .55, corte * .7, corte * .85, corte, corte + 2.4, corte + 3.6, corte + 5];
   const outros = CLUBES.map(c => c.n).filter(n => n !== clubeDe(S.settings).n), nomes = shuffle(outros.slice(0, 20)).slice(0, RIVAIS); // rivais e adversários da Série A
@@ -108,9 +108,9 @@ function fechaVoto(S, t) {
   const c = {}; Object.values(S.voto).forEach(v => { c[v || "-"] = (c[v || "-"] || 0) + 1; });
   const top = Object.entries(c).sort((a, b) => b[1] - a[1]); let alvo = "";
   if (top.length && top[0][0] !== "-" && (!top[1] || top[1][1] < top[0][1])) alvo = top[0][0];
-  Object.entries(S.voto).forEach(([q, v]) => { if (v && S.role[v]) S.st[q].certo++; });
   if (alvo) { S.susp[alvo] = S.round + 2; S.st[alvo].susp++; }
-  S.ver = { alvo, voto: S.voto, c }; S.hist[S.hist.length - 1].susp = alvo;
+  S.ver = { alvo, voto: {} }; S.voto = {}; // votação anônima: sai só quem foi suspenso, sem quantos nem quem votou (voto vazio é para páginas antigas abertas)
+  S.hist[S.hist.length - 1].susp = alvo;
   phase(S, "veredito", t, T_VER);
 }
 function fim(S, t) { S.salvo = salvo(S); S.pos = posicao(S); phase(S, "fim", t, 0); }
@@ -160,7 +160,7 @@ function view(S, pid) {
   V.res = S.hist.map(h => ({ r: h.r, jogo: h.jogo, pos: h.pos, susp: h.susp, salas: Object.fromEntries(SETORES.map(d => [d, { quem: h.salas[d].quem, ruim: !!h.salas[d].foi }])) }));
   if (S.phase === "trabalho") V.res = V.res.filter(h => h.r < S.round);
   if (["boletim", "jogo"].includes(S.phase)) V.bol = S.bol; if (S.phase === "jogo") V.jogo = S.jogo;
-  if (S.phase === "reuniao") { V.votou = Object.keys(S.voto); V.meuVoto = S.voto[pid]; } if (S.phase === "veredito") V.ver = S.ver;
+  if (S.phase === "reuniao") { V.votou = Object.keys(S.voto).map(q => q === pid ? q : ""); V.meuVoto = S.voto[pid]; } if (S.phase === "veredito") V.ver = { alvo: S.ver.alvo, voto: {} };
   if (f) Object.assign(V, { salvo: S.salvo, pos: S.pos, role: S.role, st: S.st, hist: S.hist });
   return V;
 }

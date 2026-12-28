@@ -6,6 +6,7 @@ function partida(n, tr, skill) {
   S.settings.tr = tr; let t = 1000; assert(E.applyAction(S, { t: "start" }, "p0", t)); const sus = {}; let k = 0;
   while (S.phase !== "fim" && k++ < 400) {
     t += 4000; const pid0 = "p" + (k % n), v = E.view(S, pid0);
+    if (S.phase === "reuniao") assert(v.votou.length === Object.keys(S.voto).length && v.votou.every(q => !q || q === pid0), "mostrou quem votou"); if (S.phase === "veredito") assert(!Object.keys(v.ver.voto).length && !v.ver.c && !Object.keys(S.voto).length, "mostrou os votos");
     assert(!v.role && !v.hist && !v.voto && !v.sab === !S.sab?.[pid0], "vazou segredo"); if (v.caso) Object.keys(v.caso).forEach(q => assert(E.P(S, q).setor === E.P(S, pid0).setor)); if (S.phase === "boletim") assert(!JSON.stringify(v.bol).includes("sab"));
     if (S.phase === "trabalho") E.podem(S).forEach(p => {
       const T = S.role[p.pid], low = E.SETORES.slice().sort((a, b) => S.nivel[a] - S.nivel[b]);

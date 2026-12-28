@@ -45,6 +45,9 @@ No fim, o **Replay da máfia** conta jogo a jogo quem entregou, quem mentiu e qu
 - Cada pessoa trabalha em um setor: **Finanças, Futebol, Saúde ou Torcida**. A cada rodada aparece um problema para resolver, com caixa limitado.
 - O estado dos setores pesa no resultado do jogo, e a sede vai quebrando ou melhorando na tela.
 - Pode haver **traidor** na diretoria sabotando em segredo. Nas reuniões, a turma vota em quem suspeita.
+- A votação é anônima, como no Jogo Comprado: só aparece se alguém foi suspenso, sem quantos nem quem votou, na partida e no fim.
+- Os botões de sabotagem aparecem para todo mundo, mas só funcionam para o traidor, e a venda do jogo fica em "Ver meu papel". Assim a tela não entrega ninguém.
+- A carta na manga de cada um fica à mostra a partida inteira, e há dicas na primeira partida e na sala de espera.
 - Os adversários são os clubes reais da Série A.
 
 ## Extras
