@@ -6,7 +6,7 @@
    3 vitórias: o time é campeão (mas os vendidos ainda podem delatar o olheiro).
    3 derrotas: os vendidos ganham (mas o técnico ainda pode abrir a CPI e virar o placar). */
 const COMPRADO = (() => {
-const ROLE_MS = 16000, VOTE_MS = 30000, CARD_MS = 25000, MATCH_MS = 17000, DEL_MS = 60000, CPI_MS = 75000, NEWS_MS = 30000;
+const ROLE_MS = 45000, VOTE_MS = 30000, CARD_MS = 25000, MATCH_MS = 17000, DEL_MS = 60000, CPI_MS = 75000, NEWS_MS = 30000;
 const LIES = 2; // manchetes falsas que os vendidos podem plantar na temporada
 const BOTS = ["Tiquinho", "Rodrigão", "Juninho", "Marcão", "Pedrinho", "Fabinho", "Leleco", "Wellington", "Dudu", "Biro-Biro", "Zé Roberto", "Gegê", "Paulinho", "Cacá", "Toninho", "Nenê", "Branco", "Dinei", "Válber", "Edinho", "Washington", "Careca"];
 const SUSP = {
@@ -15,6 +15,7 @@ const SUSP = {
   m: ["Passe errado na saída de bola", "O meio-campo perdeu a marcação", "Expulsão infantil no meio", "Falta boba na entrada da área"],
   a: ["O ataque perdeu gol feito", "Pênalti isolado pelo ataque", "Atacante recuou mal e entregou o contra-ataque"]
 };
+const VAGO = ["Lance estranho dentro da área", "A bola sobrou livre para o adversário", "Ninguém acompanhou a jogada", "Erro bobo na hora decisiva", "O time parou no lance"];
 const GOOD = ["Golaço de fora da área", "Cabeçada no ângulo", "Contra-ataque fatal", "Falta no ângulo", "Tabela na entrada da área", "Gol de bicicleta", "Pênalti convertido", "Chute cruzado"];
 function rnd(n) { return Math.floor(Math.random() * n); }
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -29,6 +30,7 @@ function tlSnap(S) { const G = S.g; if (!G) return; G.tl = G.tl || []; G.tl.push
 function field(S) { return gs(S).filter(p => p.role !== "tecnico"); }
 function nField(S) { return Math.min(10, Math.max(3, field(S).length)); }
 function need(S) { return SIZES[nField(S)][S.g.m]; }
+function aj(S) { return AJUSTE[nField(S)]; }
 function twoFails(S) { return nField(S) >= 7 && S.g.m === 3; } // no 4º jogo com 7+ de linha, só perde com 2 entregas
 function club(S) { return clubeDe(S.settings); }
 function tecPid(S) { const p = gs(S).find(x => x.role === "tecnico"); return p ? p.pid : null; }
@@ -38,14 +40,14 @@ function start(S, t) {
   const ids = shuffle(gs(S).map(p => p.pid)), tec = ids[0], rest = ids.slice(1), m = Math.min(15, rest.length);
   const bad = new Set(rest.slice(0, NBAD[m])), good = rest.filter(id => !bad.has(id));
   // posições: o goleiro e um de cada setor primeiro, o resto embaralhado
-  const order = [0].concat(shuffle([1, 2, 3, 4]).slice(0, 1), shuffle([5, 6, 7]).slice(0, 1), shuffle([8, 9, 10]).slice(0, 1));
+  const order = [0].concat(shuffle([1, 2, 3, 4]).slice(0, 1), rest.length === 3 ? [] : shuffle([5, 6, 7]).slice(0, 1), shuffle([8, 9, 10]).slice(0, 1)); // com 3 na linha, a leitura do meio-campo não diria nada
   const restSlots = shuffle([...Array(11).keys()].filter(i => !order.includes(i)));
   // mais de 11 na linha: os que sobram dividem posição com alguém (o técnico escolhe um dos dois)
   const extra = []; while (order.length + restSlots.length + extra.length < rest.length) extra.push(...shuffle([...Array(10).keys()].map(i => i + 1)));
   const slots = shuffle(order.concat(restSlots, extra).slice(0, rest.length));
   gs(S).forEach(p => { p.ready = false; p.used = 0; p.intel = []; delete p.pos; p.role = p.pid === tec ? "tecnico" : bad.has(p.pid) ? "vendido" : "time"; });
   rest.forEach((pid, i) => { P(S, pid).pos = slots[i]; });
-  if (S.settings.olh && good.length >= 2) P(S, good[rnd(good.length)]).role = "olheiro";
+  if (S.settings.olh && AJUSTE[Math.min(10, m)].olh && good.length >= 2) P(S, good[rnd(good.length)]).role = "olheiro";
   const opps = shuffle(CLUBES.map((c, i) => i).filter(i => i !== S.settings.clube)), bn = shuffle(BOTS.slice());
   S.g = { m: 0, res: [], opps, bots: club(S).xi || POS.map((_, i) => bn[i]), rejects: 0, step: "role", dl: t + ROLE_MS, team: [], votes: {}, cards: {}, pw: {}, last: null, tl: [] };
   addLog(S, `Começou a temporada do ${club(S).n}. ${P(S, tec).name} é o técnico. Tem gente comprada no elenco.`, t);
@@ -76,11 +78,13 @@ function voteDone(S, t, timeout) {
 function cardsDone(S, t, timeout) {
   const G = S.g; if (!timeout && !G.team.every(id => G.cards[id])) return false;
   G.team.forEach(id => { if (!G.cards[id]) G.cards[id] = "ganhar"; });
-  const entIds = shuffle(G.team.filter(id => G.cards[id] === "entregar")), ent = entIds.length, lim = twoFails(S) ? 2 : 1;
-  let eff = ent, saved = null, pen = null;
-  if (G.pw.par && ent) { eff--; saved = G.pw.par; } // paredão anula uma entrega
+  const entIds = shuffle(G.team.filter(id => G.cards[id] === "entregar")), lim = twoFails(S) ? 2 : 1;
+  // juiz comprado: se quem armou ficou no banco, conta como mais uma entrega
+  const juiz = G.juiz && !G.juiz.m && !G.team.includes(G.juiz.pid) ? G.juiz.pid : null; if (juiz) { G.juiz.m = G.m + 1; entIds.push(juiz); }
+  const ent = entIds.length; let eff = ent, saved = null, pen = null;
+  if (G.pw.par && ent > (juiz ? 1 : 0)) { eff--; saved = G.pw.par; } // paredão anula uma entrega, mas nem ele nem o pênalti param o juiz
   let lost = eff >= lim;
-  if (lost && G.pw.pen && eff === lim) { const ok = Math.random() < 0.5; pen = { pid: G.pw.pen, ok }; if (ok) lost = false; }
+  if (lost && G.pw.pen && eff === lim && !juiz) { const ok = Math.random() < 0.5; pen = { pid: G.pw.pen, ok }; if (ok) lost = false; }
   const opp = CLUBES[G.opps[G.m % G.opps.length]], ev = [];
   let gf, ga;
   if (!lost) { gf = 1 + rnd(3); ga = Math.min(gf - 1, rnd(2)); if (pen && pen.ok) { ga = Math.max(1, ga); gf = ga + 1; } }
@@ -89,7 +93,9 @@ function cardsDone(S, t, timeout) {
   const onPitch = POS.map((_, i) => { const h = G.team.map(id => P(S, id)).find(p => p && p.pos === i); return h ? { name: h.name, pid: h.pid, i } : { name: G.bots[i], i }; });
   const scorer = () => { const w = onPitch.map(x => POS[x.i].s === "a" ? 5 : POS[x.i].s === "m" ? 3 : POS[x.i].s === "d" ? 1 : 0); let r = Math.random() * w.reduce((a, b) => a + b, 0); for (let i = 0; i < w.length; i++) { r -= w[i]; if (r < 0) return onPitch[i]; } return onPitch[9]; };
   const mins = new Set(), mn = (a, b) => { let m; do m = a + rnd(b - a); while (mins.has(m)); mins.add(m); return m; };
-  const susTxt = id => { const s = setorOf(P(S, id)); const L = SUSP[s]; return { txt: L[rnd(L.length)], set: s }; };
+  // com pouca gente o setor entregaria a pessoa: mostra dois setores dos titulares ou nenhum
+  const dica = {}, setores = id => { if (dica[id]) return dica[id]; const s = setorOf(P(S, id === juiz ? G.team[rnd(G.team.length)] : id)), d = aj(S).dica, o = shuffle([...new Set(G.team.map(x => setorOf(P(S, x))))].filter(x => x !== s)); return dica[id] = d === 2 ? [s] : d === 1 ? shuffle([s].concat(o.slice(0, 1))) : []; };
+  const susTxt = id => { const D = setores(id); if (D.length !== 1) return { txt: VAGO[rnd(VAGO.length)], set: D.length ? D.join("") : "" }; const s = D[0]; const L = SUSP[s]; return { txt: L[rnd(L.length)], set: s }; };
   for (let i = 0; i < gf; i++) { const w = pen && pen.ok && i === gf - 1 ? null : scorer(); ev.push(w ? { m: mn(3, 89), k: "gol", s: 0, txt: GOOD[rnd(GOOD.length)], who: w.name, pos: POS[w.i].k } : { m: mn(86, 95), k: "pen", s: 0, txt: "Pênalti decisivo convertido", who: P(S, pen.pid).name, pos: POS[P(S, pen.pid).pos].k }); }
   const counted = entIds.slice(saved ? 1 : 0);
   for (let i = 0; i < ga; i++) { const sid = counted[i]; if (sid) { const x = susTxt(sid); ev.push({ m: mn(3, 89), k: "gol", s: 1, txt: x.txt, set: x.set, sus: true }); } else ev.push({ m: mn(3, 89), k: "gol", s: 1, txt: "Gol do " + opp.n }); }
@@ -98,9 +104,9 @@ function cardsDone(S, t, timeout) {
   if (pen && !pen.ok) ev.push({ m: mn(86, 95), k: "pen", s: 0, txt: "Pênalti decisivo perdido", who: P(S, pen.pid).name, pos: POS[P(S, pen.pid).pos].k, miss: true });
   ev.sort((a, b) => a.m - b.m); let a = 0, b = 0; ev.forEach(e => { if (e.k === "gol" || (e.k === "pen" && !e.miss)) { e.s ? b++ : a++; } e.sc = [a, b]; });
   gf = a; ga = b;
-  const R = { m: G.m, team: G.team.slice(), ent: eff, raw: ent, lost, opp: G.opps[G.m % G.opps.length], gf, ga, ev, t, saved: !!saved, pen: pen ? pen.ok : null, sets: counted.map(id => setorOf(P(S, id))), cards: Object.assign({}, G.cards), pw: Object.assign({}, G.pw), xi: onPitch.map(x => x.pid || null) };
+  const R = { m: G.m, team: G.team.slice(), ent: eff, raw: ent, lost, opp: G.opps[G.m % G.opps.length], gf, ga, ev, t, saved: !!saved, pen: pen ? pen.ok : null, sets: counted.flatMap(setores), cards: Object.assign({}, G.cards), pw: Object.assign({}, G.pw, juiz ? { juiz } : {}), xi: onPitch.map(x => x.pid || null) };
   G.res.push(R); G.match = R; G.step = "match"; G.dl = t + MATCH_MS; tlSnap(S);
-  addLog(S, `Jogo ${G.m + 1}: ${club(S).s} ${gf} x ${ga} ${opp.s}${eff ? ` · ${eff} ${eff === 1 ? "lance suspeito" : "lances suspeitos"} (${[...new Set(R.sets)].map(s => SETOR[s]).join(", ")})` : ""}`, t);
+  addLog(S, `Jogo ${G.m + 1}: ${club(S).s} ${gf} x ${ga} ${opp.s}${eff ? ` · ${eff} ${eff === 1 ? "lance suspeito" : "lances suspeitos"}${R.sets.length ? ` (${[...new Set(R.sets)].map(s => SETOR[s]).join(" ou ")})` : ""}` : ""}`, t);
   return true;
 }
 function afterMatch(S, t) {
@@ -130,7 +136,7 @@ function newsDone(S, t, timeout) {
 function headTxt(S, h) { const [a, b] = h.ids.map(id => P(S, id).name); return h.say ? `tem vendido entre ${a} e ${b}` : `${a} e ${b} estão limpos`; }
 function endVendidos(S, reason, t) {
   const G = S.g;
-  if (S.settings.cpi && tecPid(S)) { G.step = "cpi"; G.dl = t + CPI_MS; G.cpiWhy = reason; addLog(S, reason + ". O técnico abriu a CPI das apostas!", t); fx(S, { k: "cpi" }, t); return; }
+  if (S.settings.cpi && aj(S).cpi && tecPid(S)) { G.step = "cpi"; G.dl = t + CPI_MS; G.cpiWhy = reason; addLog(S, reason + ". O técnico abriu a CPI das apostas!", t); fx(S, { k: "cpi" }, t); return; }
   finish(S, "vendidos", reason, t);
 }
 function finish(S, side, reason, t) {
@@ -138,8 +144,13 @@ function finish(S, side, reason, t) {
   S.win = { side, reason, t, rank: gs(S).map(p => ({ pid: p.pid, role: p.role, pos: p.pos, won: side === "vendidos" ? p.role === "vendido" : p.role !== "vendido" })).sort((a, b) => b.won - a.won) };
 }
 function usePower(S, p, a, t) {
-  const G = S.g; if (!S.settings.fun || p.used || p.pos == null || p.role === "tecnico") return false;
-  const f = FUN[setorOf(p)]; if (!f || a.k !== f.k) return false;
+  const G = S.g;
+  if (a.k === "juiz") { // arma ou desarma, enquanto o jogo não começa
+    if (!aj(S).juiz || S.settings.juiz === 0 || p.role !== "vendido" || !["meeting", "pick", "vote", "play"].includes(G.step) || (G.juiz && (G.juiz.m || G.juiz.pid !== p.pid))) return false;
+    G.juiz = G.juiz ? null : { pid: p.pid }; return true;
+  }
+  if (p.used || p.pos == null || p.role === "tecnico") return false;
+  const f = FUN[setorOf(p)]; if (!f || a.k !== f.k || S.settings[f.k] === 0) return false;
   if (f.k === "par" || f.k === "pen") {
     if (G.step !== "play" || !G.team.includes(p.pid) || G.pw[f.k]) return false;
     G.pw[f.k] = p.pid; p.used = 1; return true;
@@ -238,6 +249,7 @@ function view(S, pid) {
     if (V.g.heads) V.g.heads.forEach(h => { delete h.by; });
     if (V.g.match) { delete V.g.match.cards; delete V.g.match.pw; }
     if (V.g.del) delete V.g.del;
+    if (!me || me.role !== "vendido") delete V.g.juiz; // só os vendidos sabem do juiz
     // manchete: ninguém vê a sugestão dos outros; só os vendidos sabem o que foi plantado
     const bad = me && me.role === "vendido"; if (V.g.heads && !bad) V.g.heads.forEach(h => { delete h.lie; });
     if (V.g.nw) V.g.nw = { sug: Object.fromEntries(Object.keys(G.nw.sug).map(k => [k, k === pid ? G.nw.sug[k] : 1])), lie: bad ? G.nw.lie : null };

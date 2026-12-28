@@ -7,10 +7,12 @@ for (let g = 0; g < (+process.argv[2] || 200); g++) {
   for (let i = 1; i < n; i++) E.applyAction(S, { t: "join", name: "J" + i }, "p" + i, 0);
   E.applyAction(S, { t: "set", k: "olh", v: g % 2 }, "p0", 0);
   E.applyAction(S, { t: "set", k: "cpi", v: g % 3 ? 1 : 0 }, "p0", 0);
+  const off = ["par", "mar", "lei", "pen", "juiz"].filter((_, i) => (g * 7 + i) % 5 === 0 && g % 2); off.forEach(k => { if (E.applyAction(S, { t: "set", k, v: 0 }, "p1", 0) || !E.applyAction(S, { t: "set", k, v: 0 }, "p0", 0)) throw "ligar funcao"; });
   const man = g % 4 ? 1 : 0; E.applyAction(S, { t: "set", k: "man", v: man }, "p0", 0);
   if (!E.applyAction(S, { t: "start" }, "p0", 0)) throw "nao comecou";
   const tec = S.players.find(p => p.role === "tecnico"); if (!tec || tec.pos != null) throw "tecnico";
   const pos = S.players.filter(p => p.role !== "tecnico").map(p => p.pos); if ((n <= 12 && new Set(pos).size !== n - 1) || pos.some(x => x == null) || new Set(pos).size !== Math.min(11, n - 1)) throw "posicoes";
+  const K = Math.min(10, Math.max(3, n - 1)), aj = E.AJUSTE[K], olhs = S.players.filter(p => p.role === "olheiro").length; if (olhs !== (g % 2 && aj.olh ? 1 : 0)) throw "olheiro";
   let t = 1000, guard = 0;
   while (S.phase === "game" && guard++ < 3000) {
     const G = S.g; t += 1000;
@@ -20,6 +22,9 @@ for (let g = 0; g < (+process.argv[2] || 200); g++) {
       if (V.g.cards && Object.entries(V.g.cards).some(([k, v]) => k !== p.pid && v !== "ok")) st.leaks++;
       if (V.g.res.some(r => r.cards)) st.leaks++;
       if (p.role !== "vendido" && ((V.g.heads || []).some(h => "lie" in h) || (V.g.nw && V.g.nw.lie))) st.leaks++;
+      if (p.role !== "vendido" && "juiz" in V.g) st.leaks++;
+      if (aj.dica < 2 && V.g.res.some(r => r.ev.some(e => e.sus && e.set.length === 1 && new Set(r.team.map(id => E.POS[S.players.find(x => x.pid === id).pos].s)).size > 1))) st.leaks++; // setor único entregaria a pessoa
+      if (!aj.dica && V.g.res.some(r => r.sets.length || r.ev.some(e => e.sus && e.set))) st.leaks++;
       if (V.g.nw && Object.entries(V.g.nw.sug).some(([k, v]) => k !== p.pid && v !== 1)) st.leaks++;
     });
     if (G.step === "news") {
@@ -45,21 +50,23 @@ for (let g = 0; g < (+process.argv[2] || 200); g++) {
       S.players.forEach(p => E.applyAction(S, { t: "ready" }, p.pid, t));
     }
     else if (G.step === "pick") { const ids = S.players.filter(p => p.role !== "tecnico").sort(() => Math.random() - .5).filter((p, k, A) => A.findIndex(y => y.pos === p.pos) === k).map(p => p.pid).slice(0, E.SIZES[Math.min(10, n - 1)][G.m]); const nt = S.players.find(p => p.role !== "tecnico"); if (E.applyAction(S, { t: "pick", ids }, nt.pid, t)) throw "nao-tecnico escalou"; if (!E.applyAction(S, { t: "pick", ids }, tec.pid, t)) throw "pick"; }
-    else if (G.step === "vote") { if (E.applyAction(S, { t: "vote", v: 0 }, tec.pid, t)) throw "tecnico votou"; S.players.forEach(p => E.applyAction(S, { t: "vote", v: Math.random() < .7 ? 1 : 0 }, p.pid, t)); }
+    else if (G.step === "vote") {
+      S.players.forEach(p => { if (Math.random() < .5) return; const ok = E.applyAction(S, { t: "power", k: "juiz" }, p.pid, t); if (ok && (p.role !== "vendido" || !aj.juiz)) throw "juiz indevido"; }); if (E.applyAction(S, { t: "vote", v: 0 }, tec.pid, t)) throw "tecnico votou"; S.players.forEach(p => E.applyAction(S, { t: "vote", v: Math.random() < .7 ? 1 : 0 }, p.pid, t)); }
     else if (G.step === "play") {
       G.team.forEach(id => { const p = S.players.find(x => x.pid === id); if (p.role !== "vendido" && !p.used && Math.random() < .5) { const s = E.POS[p.pos].s; if (s === "g" && E.applyAction(S, { t: "power", k: "par" }, id, t)) st.powers.par = (st.powers.par || 0) + 1; if (s === "a" && E.applyAction(S, { t: "power", k: "pen" }, id, t)) st.powers.pen = (st.powers.pen || 0) + 1; } });
       G.team.slice().forEach(id => { const p = S.players.find(x => x.pid === id); E.applyAction(S, { t: "card", v: p.role === "vendido" && Math.random() < .6 ? "entregar" : "ganhar" }, id, t); });
     }
-    else if (G.step === "match") { st.matches++; if (G.match.saved) st.saved++; if (G.match.pen != null) st.pens++; if (G.match.ev.some(e => !Array.isArray(e.sc))) throw "ev"; t = G.dl; }
+    else if (G.step === "match") { st.matches++; if (G.match.pw.juiz) { st.juiz = (st.juiz || 0) + 1; if (G.match.team.includes(G.match.pw.juiz) || G.res.filter(r => r.pw.juiz).length > 1) throw "juiz em campo ou repetido"; } if (G.match.saved) st.saved++; if (G.match.pen != null) st.pens++; if (G.match.ev.some(e => !Array.isArray(e.sc))) throw "ev"; t = G.dl; }
     else if (G.step === "delacao") { const v = S.players.find(p => p.role === "vendido"), c = S.players.filter(p => p.role !== "vendido" && p.role !== "tecnico"); E.applyAction(S, { t: "delata", pid: c[Math.floor(Math.random() * c.length)].pid }, v.pid, t); }
-    else if (G.step === "cpi") { st.cpi++; const nb = S.players.filter(p => p.role === "vendido").length, c = S.players.filter(p => p.role !== "tecnico").sort(() => Math.random() - .5).slice(0, nb).map(p => p.pid); if (!E.applyAction(S, { t: "cpi", ids: c }, tec.pid, t)) throw "cpi"; }
+    else if (G.step === "cpi") { if (!aj.cpi) throw "CPI em grupo pequeno"; st.cpi++; const nb = S.players.filter(p => p.role === "vendido").length, c = S.players.filter(p => p.role !== "tecnico").sort(() => Math.random() - .5).slice(0, nb).map(p => p.pid); if (!E.applyAction(S, { t: "cpi", ids: c }, tec.pid, t)) throw "cpi"; }
     E.gameTick(S, t);
     if (S.phase === "game") S.players.forEach(p => { const V = E.view(S, p.pid).g; if (V.res.some(r => r.pw || r.cards) || (V.match && (V.match.pw || V.match.cards)) || (V.heads || []).some(h => h.by !== undefined)) throw "replay vazou antes do fim"; });
   }
   if (S.phase !== "fim") throw "nao terminou " + S.g.step;
   { const V = E.view(S, S.players[1].pid).g; if (V.res.some(r => !r.pw || !r.cards) || V.vh.some(v => v.m == null) || (V.heads || []).some(h => h.by === undefined)) throw "faltou dado do replay"; }
   if (process.env.EST && n >= 7 && n <= 10 && (S.g.heads || []).length > 2) { const o = JSON.parse(require("fs").existsSync(process.env.EST) ? require("fs").readFileSync(process.env.EST, "utf8") : "{}"); o[S.win.side] = E.view(S, "p1"); require("fs").writeFileSync(process.env.EST, JSON.stringify(o)); }
+  if (off.some(k => k === "juiz" ? S.g.juiz : k === "par" || k === "pen" ? S.g.res.some(r => r.pw[k]) : S.players.some(p => (p.intel || []).some(x => x.k === k)))) throw "funcao desligada foi usada";
   st.games++; st.side[S.win.side] = (st.side[S.win.side] || 0) + 1; const r = S.win.reason.split(/[:.]/)[0].slice(0, 44); st.reasons[r] = (st.reasons[r] || 0) + 1;
   if (g === 5) { E.applyAction(S, { t: "revanche" }, "p0", t); if (S.phase !== "game") throw "revanche"; }
 }
-console.log("ok:", st.games, "partidas", JSON.stringify(st.side), "jogos", st.matches, "vazamentos", st.leaks, "poderes", JSON.stringify(st.powers), "paredões", st.saved, "pênaltis", st.pens, "CPIs", st.cpi, "manchetes", st.news, "mentiras", st.lies); if (st.leaks) { console.error("VAZOU"); process.exit(1); } console.log(st.reasons);
+console.log("ok:", st.games, "partidas", JSON.stringify(st.side), "jogos", st.matches, "vazamentos", st.leaks, "poderes", JSON.stringify(st.powers), "paredões", st.saved, "pênaltis", st.pens, "CPIs", st.cpi, "juiz", st.juiz, "manchetes", st.news, "mentiras", st.lies); if (st.leaks) { console.error("VAZOU"); process.exit(1); } console.log(st.reasons);

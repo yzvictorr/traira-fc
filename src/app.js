@@ -6,7 +6,7 @@ const OPN = { pagar: "gastou o caixa", gamb: "fez gambiarra", empurrar: "empurro
 const CARTA = { futebol: ["Preleção", "O time entra 12 pontos mais forte no jogo desta rodada."], financas: ["Auditoria", "Descubra o que uma pessoa fez com o problema dela na última rodada."], saude: ["Pronto-socorro", "Recupere na hora um setor inteiro em 16 pontos."], torcida: ["Rádio corredor", "Descubra se o estrago em uma sala na última rodada foi acidente ou sabotagem."] };
 const CN = () => clubeDe(S.settings).n;
 // tudo que a sede precisa saber da sala: cores, letreiro, escudo, objetos e paredes
-const dSede = o => { const q = clubeDe(S.settings); return Object.assign({ c: [q.a, q.b], nome: q.n, sg: q.s, deco: S.deco, par: S.par }, o); };
+const dSede = o => { const q = clubeDe(S.settings); return Object.assign({ c: coresDe(q), nome: q.n, sg: q.s, deco: S.deco, par: S.par }, o); };
 const euSusp = () => S.susp && S.susp[MYPID] >= S.round, gente = () => S.players.filter(p => !p.wait), jogando = p => !p.wait && !(S.susp && S.susp[p.pid] >= S.round);
 const caiu = pos => pos > 16, casoTx = k => { const d = SETORES.find(x => k.indexOf(x) === 0); return CASOS[d][+k.slice(d.length)]; };
 function mapa(rec) { const g = gente().filter(jogando).map(p => ({ p, d: (S.loc || {})[p.pid] || p.setor, eu: p.pid === MYPID, off: !onl(p.pid) })); return sede(dSede({ nivel: S.nivel, gente: g, fora: gente().filter(p => !jogando(p)), recorte: rec, chuva: S.not && /Chuva/.test(S.not[0]) })); }

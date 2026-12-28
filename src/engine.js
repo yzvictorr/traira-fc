@@ -3,8 +3,8 @@
    As regras de cada modo ficam em comprado.js e rebaixados.js. O estado S fica só no servidor. */
 const CORES = ["#e5342b", "#2f7f93", "#ffb21f", "#5b8c3a", "#8a4fbf", "#ff7a1f", "#2459b8", "#d9488b", "#16a08a", "#8b5a34", "#6d7a86", "#c2b21a", "#a3232f", "#4db3e6", "#3b3f8f", "#f08a74"];
 const MAX_PLAYERS = 16, MODOS = { comprado: COMPRADO, rebaixados: REBAIXADOS }, ITENS = 16, POR_PESSOA = 3, PAREDES = 6;
-const DEF = { modo: "comprado", clube: 0, nome: "Unidos da Resenha", cor: 0, olh: 1, fun: 1, cpi: 1, man: 1, tPick: 90, meet: 60, rounds: 10, tr: "surpresa", tWork: 75, tMeet: 90 };
-const OPC = { modo: ["comprado", "rebaixados"], clube: [-1].concat(CLUBES.map((_, i) => i)), cor: PALETA.map((_, i) => i), olh: [0, 1], fun: [0, 1], cpi: [0, 1], man: [0, 1], tPick: [60, 90, 120], meet: [45, 60, 90], rounds: [6, 8, 10], tr: ["surpresa", "sempre", "nenhum"], tWork: [50, 75, 110], tMeet: [60, 90, 150] };
+const DEF = { modo: "comprado", clube: 0, nome: "Unidos da Resenha", cor: 0, olh: 1, par: 1, mar: 1, lei: 1, pen: 1, juiz: 1, cpi: 1, man: 1, tPick: 90, meet: 60, rounds: 10, tr: "surpresa", tWork: 75, tMeet: 90 };
+const OPC = { modo: ["comprado", "rebaixados"], clube: [-1].concat(CLUBES.map((_, i) => i)), cor: PALETA.map((_, i) => i), olh: [0, 1], par: [0, 1], mar: [0, 1], lei: [0, 1], pen: [0, 1], juiz: [0, 1], cpi: [0, 1], man: [0, 1], tPick: [60, 90, 120], meet: [45, 60, 90], rounds: [6, 8, 10], tr: ["surpresa", "sempre", "nenhum"], tWork: [50, 75, 110], tMeet: [60, 90, 150] };
 const limpa = (s, n) => String(s == null ? "" : s).replace(/[<>]/g, "").replace(/\s+/g, " ").trim().slice(0, n);
 const modo = S => MODOS[S.settings.modo];
 function newGame(code, pid, name, look, x) {
