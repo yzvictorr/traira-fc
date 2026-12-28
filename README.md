@@ -19,6 +19,7 @@ O **Jogo Comprado** agora faz parte do Traíra FC, com as mesmas regras. O segun
 - Uma pessoa é o **técnico**, que todo mundo conhece e nunca é vendido. As outras recebem uma posição e um papel secreto: **ficha limpa** ou **vendido**.
 - A temporada tem até 5 jogos. Em cada um, o técnico escala, o elenco aprova ou veta, os titulares decidem em segredo se jogam pra ganhar ou entregam (só os vendidos podem), a partida passa ao vivo e a turma conversa na reunião.
 - As vagas que sobram no time ficam com jogadores reais do clube. Eles nunca são vendidos nem aparecem nas manchetes.
+- A votação da escalação é anônima: só aparece se ela foi aprovada ou vetada, sem quantos nem quem, na partida e no replay.
 - O time vence com **3 vitórias**. Os vendidos vencem com **3 derrotas** ou **5 vetos seguidos**.
 - Com 8 pessoas ou mais, o 4º jogo só é perdido com 2 entregas.
 
@@ -33,7 +34,7 @@ Equilíbrio por tamanho do grupo (tabela `AJUSTE`, em `src/comprado-dados.js`):
 Opcionais:
 - **Funções das posições:** Paredão, Marcação, Leitura de jogo e Pênalti decisivo, uma vez por temporada. A função de cada pessoa fica à mostra durante a partida toda.
 - **Juiz comprado:** só dos vendidos, uma vez por temporada. Derruba o jogo com o vendido no banco, e nem o Paredão nem o pênalti seguram. Fica escondido em "Ver meu papel".
-- **Olheiro:** sabe quem são os vendidos. Se o time for campeão, os vendidos podem anular o título acertando quem é o olheiro.
+- **Olheiro:** sabe quem são os vendidos. Se o time for campeão, os vendidos podem anular o título acertando quem é o olheiro. Com 7 pessoas ou mais, têm 2 palpites.
 - **Manchete do jornal:** diz se há vendido entre duas pessoas. Os vendidos podem plantar até 2 mentiras.
 - **CPI das apostas:** se a máfia vencer, o técnico vira o placar se apontar todos os vendidos.
 

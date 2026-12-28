@@ -93,8 +93,8 @@ const SIZES = { 3: [2, 2, 2, 2, 2], 4: [3, 3, 3, 3, 3], 5: [2, 3, 2, 3, 3], 6: [
 const NBAD = { 3: 1, 4: 1, 5: 2, 6: 2, 7: 3, 8: 3, 9: 3, 10: 4, 11: 4, 12: 5, 13: 5, 14: 5, 15: 5 };
 // equilíbrio por tamanho do grupo (jogadores de linha), medido com node tests/equilibrio.js
 // dica: 0 não mostra o setor do lance suspeito, 1 mostra dois setores e só um é o certo, 2 mostra o setor
-// cpi e olh: se o grupo tem CPI e olheiro. juiz: se os vendidos têm o Juiz comprado
-const AJUSTE = { 3: { dica: 0, cpi: 0, olh: 0, juiz: 1 }, 4: { dica: 0, cpi: 0, olh: 0, juiz: 1 }, 5: { dica: 0, cpi: 1, olh: 1, juiz: 1 }, 6: { dica: 1, cpi: 1, olh: 1, juiz: 1 }, 7: { dica: 1, cpi: 1, olh: 1, juiz: 1 }, 8: { dica: 2, cpi: 1, olh: 1, juiz: 0 }, 9: { dica: 2, cpi: 1, olh: 1, juiz: 0 }, 10: { dica: 2, cpi: 1, olh: 1, juiz: 0 } };
+// cpi e olh: se o grupo tem CPI e olheiro. juiz: se os vendidos têm o Juiz comprado. pal: palpites na delação do olheiro
+const AJUSTE = { 3: { dica: 0, cpi: 0, olh: 0, juiz: 1, pal: 1 }, 4: { dica: 0, cpi: 0, olh: 0, juiz: 1, pal: 1 }, 5: { dica: 0, cpi: 1, olh: 1, juiz: 1, pal: 1 }, 6: { dica: 1, cpi: 1, olh: 1, juiz: 1, pal: 2 }, 7: { dica: 1, cpi: 1, olh: 1, juiz: 1, pal: 2 }, 8: { dica: 2, cpi: 1, olh: 1, juiz: 0, pal: 2 }, 9: { dica: 2, cpi: 1, olh: 1, juiz: 0, pal: 2 }, 10: { dica: 2, cpi: 1, olh: 1, juiz: 0, pal: 2 } };
 // 4-3-3: posição, setor (g goleiro, d defesa, m meio, a ataque) e lugar no campinho (x, y em %)
 const POS = [
   { k: "GOL", n: "Goleiro", s: "g", x: 50, y: 90 }, { k: "LD", n: "Lateral-direito", s: "d", x: 84, y: 70 }, { k: "ZAG", n: "Zagueiro", s: "d", x: 62, y: 76 },
@@ -180,11 +180,12 @@ function voteDone(S, t, timeout) {
   if (!timeout && !live.every(p => G.votes[p.pid] != null)) return false;
   voters.forEach(p => { if (G.votes[p.pid] == null) G.votes[p.pid] = 1; }); // quem não votou aprova
   const yes = voters.filter(p => G.votes[p.pid] === 1).length, no = voters.length - yes, ok = yes > no;
-  G.last = { team: G.team.slice(), votes: Object.assign({}, G.votes), ok, m: G.m }; (G.vh = G.vh || []).push({ m: G.m, team: G.team.slice(), votes: Object.assign({}, G.votes) });
-  fx(S, { k: "vote", ok, yes, no }, t);
-  if (ok) { G.rejects = 0; G.step = "play"; G.cards = {}; G.pw = {}; G.dl = t + CARD_MS; addLog(S, `O vestiário aprovou a escalação (${yes} a ${no})`, t); }
+  // votação anônima: sai só se passou ou não, sem quantos nem quem (votes vazio é para páginas antigas abertas)
+  G.last = { team: G.team.slice(), votes: {}, ok, m: G.m }; (G.vh = G.vh || []).push({ m: G.m, ok, votes: {} }); G.votes = {};
+  fx(S, { k: "vote", ok }, t);
+  if (ok) { G.rejects = 0; G.step = "play"; G.cards = {}; G.pw = {}; G.dl = t + CARD_MS; addLog(S, `O vestiário aprovou a escalação`, t); }
   else {
-    G.rejects++; addLog(S, `O vestiário vetou a escalação (${yes} a ${no}). Vetos seguidos: ${G.rejects}`, t);
+    G.rejects++; addLog(S, `O vestiário vetou a escalação. Vetos seguidos: ${G.rejects}`, t);
     if (G.rejects >= 5) return endVendidos(S, "O vestiário rachou: 5 escalações vetadas seguidas", t), true;
     toPick(S, t);
   }
@@ -229,7 +230,7 @@ function afterMatch(S, t) {
   if (L >= 3) return endVendidos(S, "O time perdeu 3 jogos: a máfia levou a bolada", t);
   if (W >= 3) {
     const olh = gs(S).find(p => p.role === "olheiro");
-    if (olh) { G.step = "delacao"; G.dl = t + DEL_MS; G.del = null; addLog(S, "O time foi campeão... mas os vendidos ainda podem delatar o olheiro", t); return; }
+    if (olh) { G.step = "delacao"; G.dl = t + DEL_MS; G.del = null; G.dels = []; addLog(S, "O time foi campeão... mas os vendidos ainda podem delatar o olheiro", t); return; }
     return finish(S, "time", "O time ganhou 3 jogos e foi campeão", t);
   }
   G.m++;
@@ -309,7 +310,8 @@ function applyAction(S, a, pid, t) {
   if (a.t === "power") return usePower(S, p, a, t);
   if (a.t === "skip" && G.step === "match") { G.dl = Math.min(G.dl, t + 600); return true; }
   if (a.t === "delata" && G.step === "delacao" && p.role === "vendido") {
-    const tg = P(S, String(a.pid)); if (!tg || tg.role === "vendido" || tg.role === "tecnico") return false;
+    const tg = P(S, String(a.pid)); if (!tg || tg.role === "vendido" || tg.role === "tecnico" || (G.dels || []).includes(tg.pid)) return false;
+    if (tg.role !== "olheiro" && (G.dels = G.dels || []).push(tg.pid) < aj(S).pal) { G.dl = Math.max(G.dl, t + 30000); addLog(S, `Os vendidos delataram ${tg.name}, que não era o olheiro. Resta 1 palpite`, t); return true; }
     G.del = { by: pid, pid: tg.pid };
     if (tg.role === "olheiro") finish(S, "vendidos", `Os vendidos delataram o olheiro (${tg.name}) e anularam o título`, t);
     else finish(S, "time", `O time foi campeão: os vendidos delataram ${tg.name}, que não era o olheiro`, t);
@@ -357,7 +359,7 @@ function view(S, pid) {
   });
   if (V.g && !open) {
     const G = S.g;
-    if (G.step === "vote") V.g.votes = Object.fromEntries(Object.keys(G.votes).map(k => [k, k === pid ? G.votes[k] : -1]));
+    V.g.votes = Object.fromEntries(Object.keys(G.votes).map(k => [k, k === pid ? G.votes[k] : -1]));
     V.g.cards = Object.fromEntries(Object.keys(G.cards).map(k => [k, k === pid ? G.cards[k] : "ok"]));
     V.g.pw = Object.fromEntries(Object.entries(G.pw || {}).filter(([, v]) => v === pid));
     V.g.res.forEach(r => { delete r.cards; delete r.pw; }); // quem usou função e quem sugeriu a manchete só aparecem no replay do fim

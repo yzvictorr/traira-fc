@@ -65,11 +65,12 @@ function voteDone(S, t, timeout) {
   if (!timeout && !live.every(p => G.votes[p.pid] != null)) return false;
   voters.forEach(p => { if (G.votes[p.pid] == null) G.votes[p.pid] = 1; }); // quem não votou aprova
   const yes = voters.filter(p => G.votes[p.pid] === 1).length, no = voters.length - yes, ok = yes > no;
-  G.last = { team: G.team.slice(), votes: Object.assign({}, G.votes), ok, m: G.m }; (G.vh = G.vh || []).push({ m: G.m, team: G.team.slice(), votes: Object.assign({}, G.votes) });
-  fx(S, { k: "vote", ok, yes, no }, t);
-  if (ok) { G.rejects = 0; G.step = "play"; G.cards = {}; G.pw = {}; G.dl = t + CARD_MS; addLog(S, `O vestiário aprovou a escalação (${yes} a ${no})`, t); }
+  // votação anônima: sai só se passou ou não, sem quantos nem quem (votes vazio é para páginas antigas abertas)
+  G.last = { team: G.team.slice(), votes: {}, ok, m: G.m }; (G.vh = G.vh || []).push({ m: G.m, ok, votes: {} }); G.votes = {};
+  fx(S, { k: "vote", ok }, t);
+  if (ok) { G.rejects = 0; G.step = "play"; G.cards = {}; G.pw = {}; G.dl = t + CARD_MS; addLog(S, `O vestiário aprovou a escalação`, t); }
   else {
-    G.rejects++; addLog(S, `O vestiário vetou a escalação (${yes} a ${no}). Vetos seguidos: ${G.rejects}`, t);
+    G.rejects++; addLog(S, `O vestiário vetou a escalação. Vetos seguidos: ${G.rejects}`, t);
     if (G.rejects >= 5) return endVendidos(S, "O vestiário rachou: 5 escalações vetadas seguidas", t), true;
     toPick(S, t);
   }
@@ -114,7 +115,7 @@ function afterMatch(S, t) {
   if (L >= 3) return endVendidos(S, "O time perdeu 3 jogos: a máfia levou a bolada", t);
   if (W >= 3) {
     const olh = gs(S).find(p => p.role === "olheiro");
-    if (olh) { G.step = "delacao"; G.dl = t + DEL_MS; G.del = null; addLog(S, "O time foi campeão... mas os vendidos ainda podem delatar o olheiro", t); return; }
+    if (olh) { G.step = "delacao"; G.dl = t + DEL_MS; G.del = null; G.dels = []; addLog(S, "O time foi campeão... mas os vendidos ainda podem delatar o olheiro", t); return; }
     return finish(S, "time", "O time ganhou 3 jogos e foi campeão", t);
   }
   G.m++;
@@ -194,7 +195,8 @@ function applyAction(S, a, pid, t) {
   if (a.t === "power") return usePower(S, p, a, t);
   if (a.t === "skip" && G.step === "match") { G.dl = Math.min(G.dl, t + 600); return true; }
   if (a.t === "delata" && G.step === "delacao" && p.role === "vendido") {
-    const tg = P(S, String(a.pid)); if (!tg || tg.role === "vendido" || tg.role === "tecnico") return false;
+    const tg = P(S, String(a.pid)); if (!tg || tg.role === "vendido" || tg.role === "tecnico" || (G.dels || []).includes(tg.pid)) return false;
+    if (tg.role !== "olheiro" && (G.dels = G.dels || []).push(tg.pid) < aj(S).pal) { G.dl = Math.max(G.dl, t + 30000); addLog(S, `Os vendidos delataram ${tg.name}, que não era o olheiro. Resta 1 palpite`, t); return true; }
     G.del = { by: pid, pid: tg.pid };
     if (tg.role === "olheiro") finish(S, "vendidos", `Os vendidos delataram o olheiro (${tg.name}) e anularam o título`, t);
     else finish(S, "time", `O time foi campeão: os vendidos delataram ${tg.name}, que não era o olheiro`, t);
@@ -242,7 +244,7 @@ function view(S, pid) {
   });
   if (V.g && !open) {
     const G = S.g;
-    if (G.step === "vote") V.g.votes = Object.fromEntries(Object.keys(G.votes).map(k => [k, k === pid ? G.votes[k] : -1]));
+    V.g.votes = Object.fromEntries(Object.keys(G.votes).map(k => [k, k === pid ? G.votes[k] : -1]));
     V.g.cards = Object.fromEntries(Object.keys(G.cards).map(k => [k, k === pid ? G.cards[k] : "ok"]));
     V.g.pw = Object.fromEntries(Object.entries(G.pw || {}).filter(([, v]) => v === pid));
     V.g.res.forEach(r => { delete r.cards; delete r.pw; }); // quem usou função e quem sugeriu a manchete só aparecem no replay do fim

@@ -11,7 +11,7 @@ function jogo(n, o) {
   const HS = comb(L, nb).map(h => new Set(h)), W = HS.map(() => 1), q = .7, mult = f => HS.forEach((h, i) => W[i] *= Math.max(1e-6, f(h)));
   const prob = f => { let a = 0, b = 0; HS.forEach((h, i) => { const w = Math.pow(W[i], o.at); b += w; if (f(h)) a += w; }); return b ? a / b : 0; };
   const limpo = (team, eu) => { let a = 0, b = 0; const lim = S.g.m === 3 && L.length >= 7 ? 2 : 1; HS.forEach((h, i) => { if (eu && h.has(eu)) return; const w = Math.pow(W[i], o.at); b += w; if (team.filter(x => h.has(x)).length < lim) a += w; }); return b ? a / b : 0; };
-  const alega = (quem, teste) => mult(h => h.has(quem) ? .5 : teste(h) ? 1 : .02), obs = {}; let t = 1000, g = 0, vistos = 0, man = 0;
+  const alega = (quem, teste) => mult(h => h.has(quem) ? .5 : teste(h) ? 1 : .02); let t = 1000, g = 0, vistos = 0, man = 0;
   const temJ = E.AJUSTE[Math.min(10, L.length)].juiz, jaJ = m => S.g.juiz && S.g.juiz.m && S.g.juiz.m - 1 < m; // aproximação a favor do time
   const times = () => { const T = comb(L, E.SIZES[Math.min(10, L.length)][S.g.m]).filter(c => new Set(c.map(x => PL[x].pos)).size === c.length); return T.length > 60 ? T.sort(() => rn() - .5).slice(0, 60) : T; };
   while (S.phase === "game" && g++ < 900) {
@@ -30,12 +30,12 @@ function jogo(n, o) {
       L.concat(tec.pid).forEach(p => E.applyAction(S, { t: "ready" }, p, t));
     }
     else if (G.step === "pick") { const T = times().map(c => [c, limpo(c) + rn() * .08]).sort((a, b) => b[1] - a[1]); if (!E.applyAction(S, { t: "pick", ids: T[0][0] }, tec.pid, t)) throw "pick"; }
-    else if (G.step === "vote") { const tm = G.team.slice(), nd = tm.filter(sujo).length, rj = G.rejects, T = times(); L.forEach(p => { let v; if (sujo(p)) v = nd ? 1 : rj === 4 ? 0 : rn() < .5 ? 1 : 0; else if (rj >= 3) v = 1; else if (PL[p].role === "olheiro" && rn() < .6) v = nd ? 0 : 1; else v = limpo(tm, p) >= .75 * Math.max(...T.map(c => limpo(c, p))) ? 1 : 0; (obs[p] = obs[p] || []).push(!!v === !nd); E.applyAction(S, { t: "vote", v }, p, t); }); }
+    else if (G.step === "vote") { const tm = G.team.slice(), nd = tm.filter(sujo).length, rj = G.rejects, T = times(); L.forEach(p => { let v; if (sujo(p)) v = nd ? 1 : rj === 4 ? 0 : rn() < .5 ? 1 : 0; else if (rj >= 3) v = 1; else if (PL[p].role === "olheiro" && rn() < .6) v = nd ? 0 : 1; else v = limpo(tm, p) >= .75 * Math.max(...T.map(c => limpo(c, p))) ? 1 : 0; E.applyAction(S, { t: "vote", v }, p, t); }); }
     else if (G.step === "play") { if (temJ && !G.juiz && !G.team.some(sujo) && (w === 2 || rn() < .6)) E.applyAction(S, { t: "power", k: "juiz" }, bad[0], t); const lim = G.m === 3 && L.length >= 7 ? 2 : 1, D = G.team.filter(sujo), crit = w === 2 || d === 2;
       G.team.forEach(p => { if (sujo(p) || PL[p].used) return; if (set(p) === "g" && (d || rn() < .4)) E.applyAction(S, { t: "power", k: "par" }, p, t); if (set(p) === "a" && (d || rn() < .4)) E.applyAction(S, { t: "power", k: "pen" }, p, t); });
       G.team.slice().forEach(p => E.applyAction(S, { t: "card", v: sujo(p) && D.length >= lim && rn() < (crit ? 1 : D.length > lim ? o.ent * .7 : o.ent) ? "entregar" : "ganhar" }, p, t)); }
     else if (G.step === "match") t = G.dl;
-    else if (G.step === "delacao") { const c = L.filter(x => !sujo(x)).sort((a, b) => (obs[b] || []).filter(Boolean).length - (obs[a] || []).filter(Boolean).length + (rn() - .5) * 4); E.applyAction(S, { t: "delata", pid: c[0] }, bad[0], t); }
+    else if (G.step === "delacao") { const c = L.filter(x => !sujo(x)).sort(() => rn() - .5); E.applyAction(S, { t: "delata", pid: c[0] }, bad[0], t); }
     else if (G.step === "cpi") { let b = -1, m = 0; HS.forEach((h, i) => { const v = Math.pow(W[i], o.at) * (1 + rn() * .1); if (v > b) { b = v; m = i; } }); E.applyAction(S, { t: "cpi", ids: [...HS[m]] }, tec.pid, t); }
     E.gameTick(S, t);
   }
