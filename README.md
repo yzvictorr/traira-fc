@@ -4,12 +4,12 @@ Tem gente comprada no seu time. Jogo online de traição e futebol, cada pessoa 
 
 🌐 **Jogar:** https://traira-fc.vercel.app
 
-O **Jogo Comprado** agora faz parte do Traíra FC, com as mesmas regras. O segundo modo, **Rebaixados**, está pronto no código e aparece como **Em breve**.
+O **Jogo Comprado** agora faz parte do Traíra FC, com as mesmas regras. O segundo modo é o **Rebaixados**: a turma toda cuida do mesmo clube e tenta não cair, com um possível traidor na diretoria.
 
 🧱 **Todos os jogos da turma:** https://central-da-resenha.vercel.app
 
 ## A sala
-- **Modo:** Jogo Comprado (4 a 16 pessoas). O Rebaixados (5 a 16) aparece na sala como "Em breve".
+- **Modo:** Jogo Comprado (4 a 16 pessoas) ou Rebaixados (5 a 16). Dá para trocar na sala de espera.
 - **Funções:** quem criou a sala liga e desliga cada uma nos cartões da sala de espera: Paredão, Marcação, Leitura de jogo, Pênalti decisivo, Juiz comprado, Olheiro, CPI e Manchete.
 - **Clube:** um dos 40 clubes das Séries A e B ou um clube inventado, com nome e cores da turma.
 - **Personagem:** cada pessoa monta o seu numa vitrine que mostra cada opção no próprio boneco. São 14 partes: pele, olhos, boca, marcas, corte e cor do cabelo, barba, chapéus e óculos, joias, detalhes (faixa de capitão, luvas, cachecol, capa), camisa, chuteira, tipo de corpo e comemoração. É só visual, não muda nada no jogo. A camisa é o uniforme nº 1 do clube; com clube inventado, cada um escolhe a estampa. Ele aparece no campo, na sede, no fim e na imagem do grupo.
@@ -40,7 +40,7 @@ Opcionais:
 
 No fim, o **Replay da máfia** conta jogo a jogo quem entregou, quem mentiu e quem desconfiou.
 
-## Modo Rebaixados (em breve)
+## Modo Rebaixados
 - A turma inteira cuida do mesmo clube, que começa em 17º, e tem algumas rodadas para não cair.
 - Cada pessoa trabalha em um setor: **Finanças, Futebol, Saúde ou Torcida**. A cada rodada aparece um problema para resolver, com caixa limitado.
 - O estado dos setores pesa no resultado do jogo, e a sede vai quebrando ou melhorando na tela.
@@ -58,6 +58,6 @@ Uma traíra com faixa de capitão e uma nota na boca. A marca fica em `src/marca
 - `src/comprado.js` e `src/rebaixados.js`: regras de cada modo. `src/engine.js`: a sala, comum aos dois.
 - `src/uniformes.js`: uniformes dos 40 clubes, desenhados em vetor, e o código de cada escudo. Os escudos vêm do Transfermarkt; sem internet aparece um desenhado.
 - `src/sede.js` e `src/itens.js`: desenho da sede, do campo e dos objetos.
-- Modos em breve: a lista `EM_BREVE`, em `src/clubes.js`, bloqueia o modo no site e no servidor. Para liberar o Rebaixados, tire-o da lista.
+- Modos em breve: a lista `EM_BREVE`, em `src/clubes.js`, bloqueia um modo no site e no servidor. Hoje está vazia: os dois modos estão liberados.
 - Testes: `node tests/sala.js`, `node tests/comprado.js 200`, `node tests/equilibrio.js 200 4 8` (mede a % de vitória dos vendidos) e `node tests/rebaixados.js 20 10`.
 - O site fica na Vercel (pasta `docs`) e as salas no Cloudflare Workers (`wrangler.jsonc`). O servidor continua com o nome `jogo-comprado-salas`. O endereço antigo, jogo-comprado.vercel.app, leva para o novo (`vercel.json`).
