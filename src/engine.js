@@ -44,5 +44,5 @@ function applyAction(S, a, pid, t) {
   return sala ? false : modo(S).applyAction(S, a, pid, t);
 }
 function gameTick(S, t) { return S.phase === "lobby" || S.phase === "fim" ? false : modo(S).gameTick(S, t); }
-function base(S) { return { code: S.code, owner: S.owner, hostPid: S.hostPid, phase: S.phase, phaseT: S.phaseT, dl: S.dl, settings: S.settings, players: S.players, round: S.round, on: S.on, chat: S.chat, now: S.now, rev: S.rev, game: S.game, deco: S.deco, par: S.par }; }
+function base(S) { return { code: S.code, owner: S.owner, hostPid: S.hostPid, phase: S.phase, phaseT: S.phaseT, dl: S.dl, settings: S.settings, players: S.players, round: S.round, on: S.on, chat: S.chat, now: S.now, rev: S.rev, game: S.game, deco: S.deco, par: S.par, ctP: S.ctP }; }
 function view(S, pid) { return S.phase === "lobby" ? base(S) : modo(S).view(S, pid); }

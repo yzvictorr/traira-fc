@@ -53,6 +53,21 @@ No fim, o **Replay da máfia** conta jogo a jogo quem entregou, quem mentiu e qu
 ## Extras
 Convite por link ou QR code, chat, modo streamer (esconde o código e o papel), dicas na primeira partida, revanche com um toque, prêmios e imagem do resultado para o grupo.
 
+## Como jogar e novidades 📖
+O botão de regras abre o guia do jogo: a partida passo a passo, um exemplo, dicas e as regras completas. O megafone no topo da página inicial mostra o que mudou em cada atualização, com um ponto vermelho enquanto houver novidade não vista.
+- `src/guia-texto.js`: os textos do guia deste jogo.
+- `src/novidades.json`: a lista de atualizações, da mais nova para a mais antiga. **Toda publicação ganha uma entrada aqui**: `d` é a data, `t` o título e `i` os itens. O `build.py` copia para `docs/novidades.json`, que a Central da Resenha lê.
+- `src/guia.js`: a janela, igual nos 9 jogos. Mudou num, copie para os outros.
+
+## Conta e ranking da resenha 🏅
+O login (Discord ou Google) é feito uma vez na Central e vale aqui. Quando a partida acaba, o servidor da sala manda o resultado para o servidor de contas, que fica no Prancheta, e a tela mostra os pontos. Sem conta dá para jogar igual, só não pontua.
+- `src/placar.js`: diz quem ganhou neste jogo. `src/conta-sala.js` (servidor) e `src/conta.js` (site) são iguais nos jogos com conta: mudou num, copie para os outros.
+- A ligação com o Prancheta é interna do Cloudflare (`services`, no `wrangler.jsonc`), sem endereço na internet. **O servidor do Prancheta precisa ser publicado antes**, senão a publicação deste falha.
+- As regras dos pontos estão no README do Prancheta. Teste: `node tests/test_contas.js`, lá.
+
+## Sala parada 😴
+Se ninguém mexe por 3 minutos e não há cronômetro correndo, a sala dorme no servidor para não gastar à toa. Ninguém é desconectado: a primeira jogada de qualquer pessoa acorda a sala do jeito que estava. Teste: `node tests/test_sono.js`.
+
 ## Logo
 Uma traíra com faixa de capitão e uma nota na boca. A marca fica em `src/marca.svg` e o ícone em `src/logo.svg`, com as versões em PNG em `src/icons/`.
 
