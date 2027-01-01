@@ -22,4 +22,8 @@ const FUN = {
 };
 // função extra dos vendidos em grupo pequeno: uma vez por temporada, somando todos eles
 const JUIZ = { k: "juiz", n: "Juiz comprado", d: "Uma vez por temporada, o juiz derruba um jogo por você. Vale no primeiro jogo em que você ficar no banco, Paredão e pênalti não param o juiz, e ninguém sabe se foi ele ou alguém em campo." };
-if (typeof module !== "undefined") module.exports = { SIZES, NBAD, AJUSTE, POS, SETOR, FUN, JUIZ };
+/* dois tempos (opção "lan"): cada titular faz uma jogada secreta por tempo.
+   Na cara sempre dá certo, se ninguém estiver na cobertura, e deixa a pista do setor. Na surdina é na sorte, mas não deixa pista.
+   Cada vendido só entrega uma vez por jogo, então insistir não derruba o jogo duas vezes. Chances medidas com tests/equilibrio.js */
+const LANCE = { surdina: .5, cobre: .5 };
+if (typeof module !== "undefined") module.exports = { SIZES, NBAD, AJUSTE, POS, SETOR, FUN, JUIZ, LANCE };

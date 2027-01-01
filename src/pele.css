@@ -1,0 +1,26 @@
+/* Traíra: noite de jogo */
+html.nova{--agua:#13283a;--creme:#fff6de}
+html.nova body{background:
+ conic-gradient(from 148deg at 4% 40px,#0000 0 2deg,#fffbd61f 9deg 20deg,#0000 30deg) fixed,
+ conic-gradient(from 182deg at 96% 40px,#0000 0 0deg,#fffbd61f 10deg 21deg,#0000 31deg) fixed,
+ radial-gradient(circle,#ffffff9c 1px,#0000 1.600px) 0 0/97px 83px fixed,radial-gradient(circle,#ffffff70 1px,#0000 1.500px) 40px 30px/61px 71px fixed,
+ linear-gradient(#0c1826 0,#16324a 62%,#1d5a33 62.2%,#246b3c 100%) fixed!important}
+html.nova .ficha{box-shadow:0 6px 0 #0005,0 14px 26px #0006;background:linear-gradient(#fffaf0,#fbeecb)}
+html.nova .top{border-bottom:5px solid #e5342b}
+html.nova .esq>.palco,html.nova .esq>.casa{box-shadow:0 0 0 5px #14202b,0 0 60px #ffe9a038,0 18px 34px #0008;border-radius:8px}
+html.nova .etp,html.nova .ficha:has(.vota){border-top:12px solid #e5342b}
+html.nova .refletor{position:fixed;top:60px;width:96px;height:74px;z-index:0;pointer-events:none}
+html.nova .refletor.e{left:8px}html.nova .refletor.d{right:8px;transform:scaleX(-1)}
+html.nova main{position:relative;z-index:1}
+html.nova .sombra{position:fixed;left:0;bottom:3vh;width:340px;height:130px;z-index:0;pointer-events:none;opacity:.42;animation:nada 26s linear infinite}
+@keyframes nada{0%{transform:translateX(-30vw)}100%{transform:translateX(110vw)}}
+html.nova .mods{margin-bottom:-3px}
+html.nova .brand{overflow:visible}html.nova .brand>*{flex:none}
+html.nova .sede .facho{opacity:.22}
+html.nova .lk{color:inherit}html.nova .dir>.lk,html.nova main>.lk{color:#fff}
+html.nova .ini h1,html.nova main>h1{color:#fff6de}
+@media(max-width:1300px){html.nova .refletor{opacity:.35}}
+@media(prefers-reduced-motion:reduce){html.nova .sombra{animation:none;transform:translateX(8vw)}}
+html.nova .tab caption{color:#fff6de}
+@media(max-width:430px){html.nova .top .wrap{gap:5px;padding-left:8px;padding-right:8px}html.nova .top .placar{gap:3px}html.nova .top .placar>span{padding-left:5px;padding-right:5px;min-width:0}html.nova .top .bi{width:36px;min-width:0;padding:0}html.nova .top .cod{padding-left:7px;padding-right:7px}html.nova .top .esp{min-width:0}}
+@media(max-width:430px){html.nova .top .wrap{gap:3px}html.nova .top .placar>span{padding-left:3px;padding-right:3px}html.nova .top .bi{width:33px}html.nova .top .brand{margin-right:0}html.nova .top .cod{font-size:14px;padding-left:5px;padding-right:5px}}

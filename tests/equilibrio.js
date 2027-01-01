@@ -17,7 +17,7 @@ function jogo(n, o) {
   while (S.phase === "game" && g++ < 900) {
     const G = S.g; t += 1000; const w = G.res.filter(r => !r.lost).length, d = G.res.length - w;
     if (G.res.length > vistos) { const R = G.res[vistos++], raw = R.ent + (R.saved ? 1 : 0);
-      mult(h => { const c = R.team.filter(x => h.has(x)); let s = 0; const jz = temJ && !jaJ(R.m) && [...h].some(x => !R.team.includes(x)) ? .25 : 0; if (jz && raw) comb(c, raw - 1).forEach(D => s += jz * Math.pow(q, raw - 1) * Math.pow(1 - q, c.length - raw + 1)); comb(c, raw).forEach(D => { let p = (1 - jz) * Math.pow(q, raw) * Math.pow(1 - q, c.length - raw); if (R.sets.length && !R.saved && !D.every(x => R.sets.includes(set(x)))) p = 0; s += p; }); return s; }); }
+      mult(h => { const c = R.team.filter(x => h.has(x)); let s = 0; const jz = temJ && !jaJ(R.m) && [...h].some(x => !R.team.includes(x)) ? .25 : 0; if (jz && raw) comb(c, raw - 1).forEach(D => s += jz * Math.pow(q, raw - 1) * Math.pow(1 - q, c.length - raw + 1)); comb(c, raw).forEach(D => { let p = (1 - jz) * Math.pow(q, raw) * Math.pow(1 - q, c.length - raw); if (R.sets.length && !R.saved && !R.sp && !D.every(x => R.sets.includes(set(x)))) p = 0; s += p; }); return s; }); }
     if ((G.heads || []).length > man) { const h = G.heads[man++], ja = G.heads.slice(0, -1).filter(x => x.lie).length, l = .35; mult(H => (h.ids.some(id => H.has(id)) ? 1 : 0) === h.say ? 1 - l : l); }
     if (G.step === "role") L.concat(tec.pid).forEach(p => E.applyAction(S, { t: "ready" }, p, t));
     else if (G.step === "news") L.concat(tec.pid).forEach(p => { const c = L.filter(x => x !== p).sort(() => rn() - .5).slice(0, 2); E.applyAction(S, { t: "news", ids: c, lie: sujo(p) && rn() < .6 }, p, t); });
@@ -33,7 +33,14 @@ function jogo(n, o) {
     else if (G.step === "vote") { const tm = G.team.slice(), nd = tm.filter(sujo).length, rj = G.rejects, T = times(); L.forEach(p => { let v; if (sujo(p)) v = nd ? 1 : rj === 4 ? 0 : rn() < .5 ? 1 : 0; else if (rj >= 3) v = 1; else if (PL[p].role === "olheiro" && rn() < .6) v = nd ? 0 : 1; else v = limpo(tm, p) >= .75 * Math.max(...T.map(c => limpo(c, p))) ? 1 : 0; E.applyAction(S, { t: "vote", v }, p, t); }); }
     else if (G.step === "play") { if (temJ && !G.juiz && !G.team.some(sujo) && (w === 2 || rn() < .6)) E.applyAction(S, { t: "power", k: "juiz" }, bad[0], t); const lim = G.m === 3 && L.length >= 7 ? 2 : 1, D = G.team.filter(sujo), crit = w === 2 || d === 2;
       G.team.forEach(p => { if (sujo(p) || PL[p].used) return; if (set(p) === "g" && (d || rn() < .4)) E.applyAction(S, { t: "power", k: "par" }, p, t); if (set(p) === "a" && (d || rn() < .4)) E.applyAction(S, { t: "power", k: "pen" }, p, t); });
-      G.team.slice().forEach(p => E.applyAction(S, { t: "card", v: sujo(p) && D.length >= lim && rn() < (crit ? 1 : D.length > lim ? o.ent * .7 : o.ent) ? "entregar" : "ganhar" }, p, t)); }
+      if (G.tempo) { // dois tempos: no 1º decide se vai entregar; no 2º insiste se falhou. Time cobre quem parece mais suspeito
+        const chave = G.m + "," + G.res.length; if (S._q !== chave || G.tempo === 1) { S._q = chave; S._v = {}; D.forEach(p => S._v[p] = D.length >= lim && rn() < (crit ? 1 : D.length > lim ? o.ent * .7 : o.ent)); }
+        const su = o.su == null ? .5 : o.su;
+        G.team.slice().forEach(p => { let a = { v: "ganhar" }; const alvo = G.team.filter(x => x !== p).sort((a, b) => prob(h => h.has(b)) - prob(h => h.has(a)) || rn() - .5)[0];
+          if (sujo(p)) { if (S._v[p] && !(G.ja || {})[p]) a = { v: rn() < su ? "surdina" : "entregar" }; else if (rn() < .6) a = { v: "cobrir", pid: alvo }; if (a.v === "surdina" && !E.AJUSTE[Math.min(10, L.length)].dica) a.v = "entregar"; }
+          else if (alvo && rn() < (o.cob == null ? .8 : o.cob)) a = { v: "cobrir", pid: alvo };
+          E.applyAction(S, Object.assign({ t: "card" }, a), p, t); });
+      } else G.team.slice().forEach(p => E.applyAction(S, { t: "card", v: sujo(p) && D.length >= lim && rn() < (crit ? 1 : D.length > lim ? o.ent * .7 : o.ent) ? "entregar" : "ganhar" }, p, t)); }
     else if (G.step === "match") t = G.dl;
     else if (G.step === "delacao") { const c = L.filter(x => !sujo(x)).sort(() => rn() - .5); E.applyAction(S, { t: "delata", pid: c[0] }, bad[0], t); }
     else if (G.step === "cpi") { let b = -1, m = 0; HS.forEach((h, i) => { const v = Math.pow(W[i], o.at) * (1 + rn() * .1); if (v > b) { b = v; m = i; } }); E.applyAction(S, { t: "cpi", ids: [...HS[m]] }, tec.pid, t); }

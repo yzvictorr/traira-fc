@@ -1,0 +1,7 @@
+[
+  {"d": "2027-01-01", "t": "Cada jogo em dois tempos", "i": ["Os titulares agora fazem <b>uma jogada por tempo</b>. No intervalo aparece se houve lance suspeito.", "Jogada nova: <b>ficar na cobertura</b> de alguém. Se a pessoa entregar na cara, você tem metade da chance de salvar.", "Nos grupos maiores dá para <b>entregar na surdina</b>: falha metade das vezes, mas não deixa pista.", "Quem cria a sala pode desligar os dois tempos.", "<b>Modo streamer</b> cobre tudo o que dá vantagem a quem assiste. O botão fica no topo."]},
+  {"d": "2026-12-30", "t": "Conta única e ranking da resenha", "i": ["Entre uma vez na <b>Central da Resenha</b> e chegue logado aqui.", "Toda partida com 2 pessoas ou mais vale ponto no <b>ranking</b> da turma, que tem a tabela do mês e a de sempre.", "Dá para jogar sem conta como antes. Só não conta no ranking."]},
+  {"d": "2026-12-30", "t": "Regras com exemplo de cada modo", "i": ["O <b>Como jogar</b> agora mostra a partida passo a passo, com um exemplo e as regras completas.", "Jogo Comprado e Rebaixados têm páginas separadas.", "Botão <b>Novidades</b> na página inicial."]},
+  {"d": "2026-12-28", "t": "Modo Rebaixados liberado", "i": ["A turma cuida do mesmo clube para ele não cair, e pode haver traidor na diretoria.", "Voto anônimo e papel escondido, como no Jogo Comprado."]},
+  {"d": "2026-12-27", "t": "Funções na sala e votação anônima", "i": ["Quem cria a sala liga e desliga cada função.", "A votação da escalação não mostra mais quem vetou.", "Uniformes e escudos dos clubes."]}
+]

@@ -3,8 +3,8 @@
    As regras de cada modo ficam em comprado.js e rebaixados.js. O estado S fica só no servidor. */
 const CORES = ["#e5342b", "#2f7f93", "#ffb21f", "#5b8c3a", "#8a4fbf", "#ff7a1f", "#2459b8", "#d9488b", "#16a08a", "#8b5a34", "#6d7a86", "#c2b21a", "#a3232f", "#4db3e6", "#3b3f8f", "#f08a74"];
 const MAX_PLAYERS = 16, MODOS = { comprado: COMPRADO, rebaixados: REBAIXADOS }, ITENS = 16, POR_PESSOA = 3, PAREDES = 6;
-const DEF = { modo: "comprado", clube: 0, nome: "Unidos da Resenha", cor: 0, olh: 1, par: 1, mar: 1, lei: 1, pen: 1, juiz: 1, cpi: 1, man: 1, tPick: 90, meet: 60, rounds: 10, tr: "surpresa", tWork: 75, tMeet: 90 };
-const OPC = { modo: ["comprado", "rebaixados"], clube: [-1].concat(CLUBES.map((_, i) => i)), cor: PALETA.map((_, i) => i), olh: [0, 1], par: [0, 1], mar: [0, 1], lei: [0, 1], pen: [0, 1], juiz: [0, 1], cpi: [0, 1], man: [0, 1], tPick: [60, 90, 120], meet: [45, 60, 90], rounds: [6, 8, 10], tr: ["surpresa", "sempre", "nenhum"], tWork: [50, 75, 110], tMeet: [60, 90, 150] };
+const DEF = { modo: "comprado", clube: 0, nome: "Unidos da Resenha", cor: 0, olh: 1, par: 1, mar: 1, lei: 1, pen: 1, juiz: 1, cpi: 1, man: 1, lan: 1, tPick: 90, meet: 60, rounds: 10, tr: "surpresa", tWork: 75, tMeet: 90 };
+const OPC = { modo: ["comprado", "rebaixados"], clube: [-1].concat(CLUBES.map((_, i) => i)), cor: PALETA.map((_, i) => i), olh: [0, 1], par: [0, 1], mar: [0, 1], lei: [0, 1], pen: [0, 1], juiz: [0, 1], cpi: [0, 1], man: [0, 1], lan: [0, 1], tPick: [60, 90, 120], meet: [45, 60, 90], rounds: [6, 8, 10], tr: ["surpresa", "sempre", "nenhum"], tWork: [50, 75, 110], tMeet: [60, 90, 150] };
 const limpa = (s, n) => String(s == null ? "" : s).replace(/[<>]/g, "").replace(/\s+/g, " ").trim().slice(0, n);
 const modo = S => MODOS[S.settings.modo];
 function newGame(code, pid, name, look, x) {
@@ -14,7 +14,7 @@ function newGame(code, pid, name, look, x) {
 function entra(S, pid, name, look) {
   if (S.players.some(p => p.pid === pid) || S.players.length >= MAX_PLAYERS) return false;
   const used = S.players.map(p => p.color);
-  S.players.push({ pid, name: limpa(name, 14) || "Sem nome", look: limpa(look, 44), color: CORES.find(c => !used.includes(c)) || CORES[0], wait: S.phase !== "lobby" }); return true;
+  S.players.push({ pid, name: limpa(name, 14) || "Sem nome", look: limpa(look, 64), color: CORES.find(c => !used.includes(c)) || CORES[0], wait: S.phase !== "lobby" }); return true;
 }
 // volta para a sala de espera sem deixar nada da partida anterior
 function zera(S) {
@@ -28,7 +28,7 @@ function applyAction(S, a, pid, t) {
   if (a.t === "join") return entra(S, pid, a.name, a.look);
   const p = S.players.find(x => x.pid === pid); if (!p) return false; const host = S.hostPid === pid, sala = S.phase === "lobby";
   switch (a.t) {
-    case "eu": p.name = limpa(a.name, 14) || p.name; p.look = limpa(a.look, 44); return true;
+    case "eu": p.name = limpa(a.name, 14) || p.name; p.look = limpa(a.look, 64); return true;
     case "chat": { const x = limpa(a.txt, 160); if (!x) return false; S.chat.push({ pid, x }); if (S.chat.length > 60) S.chat.shift(); return true; }
     case "cor": if (!sala || !CORES.includes(a.c) || S.players.some(x => x.color === a.c)) return false; p.color = a.c; return true;
     case "kick": if (!host || !sala || a.pid === pid) return false; S.players = S.players.filter(x => x.pid !== a.pid); delete S.deco[a.pid]; return true;
@@ -44,5 +44,5 @@ function applyAction(S, a, pid, t) {
   return sala ? false : modo(S).applyAction(S, a, pid, t);
 }
 function gameTick(S, t) { return S.phase === "lobby" || S.phase === "fim" ? false : modo(S).gameTick(S, t); }
-function base(S) { return { code: S.code, owner: S.owner, hostPid: S.hostPid, phase: S.phase, phaseT: S.phaseT, dl: S.dl, settings: S.settings, players: S.players, round: S.round, on: S.on, chat: S.chat, now: S.now, rev: S.rev, game: S.game, deco: S.deco, par: S.par }; }
+function base(S) { return { code: S.code, owner: S.owner, hostPid: S.hostPid, phase: S.phase, phaseT: S.phaseT, dl: S.dl, settings: S.settings, players: S.players, round: S.round, on: S.on, chat: S.chat, now: S.now, rev: S.rev, game: S.game, deco: S.deco, par: S.par, ctP: S.ctP }; }
 function view(S, pid) { return S.phase === "lobby" ? base(S) : modo(S).view(S, pid); }

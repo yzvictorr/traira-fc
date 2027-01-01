@@ -20,7 +20,7 @@ for (let g = 0; g < (+process.argv[2] || 200); g++) {
       const V = E.view(S, p.pid);
       V.players.forEach(x => { const R = S.players.find(y => y.pid === x.pid); if (x.pid !== p.pid && x.role && R.role !== "tecnico" && !(p.role === "vendido" && R.role === "vendido") && !(p.role === "olheiro" && R.role === "vendido")) st.leaks++; if (x.pid !== p.pid && x.intel) st.leaks++; });
       if (V.g.cards && Object.entries(V.g.cards).some(([k, v]) => k !== p.pid && v !== "ok")) st.leaks++;
-      if (V.g.res.some(r => r.cards)) st.leaks++;
+      if (V.g.res.some(r => r.cards || r.jog) || V.g.jog || V.g.ja || (V.g.match && V.g.match.jog)) st.leaks++;
       if (p.role !== "vendido" && ((V.g.heads || []).some(h => "lie" in h) || (V.g.nw && V.g.nw.lie))) st.leaks++;
       if (Object.entries(V.g.votes).some(([k, v]) => k !== p.pid && v !== -1) || (V.g.last && (Object.keys(V.g.last.votes).length || "yes" in V.g.last || "no" in V.g.last)) || /"yes":|"no":|vestiário (aprovou|vetou)[^"]*\d+ a \d+/.test(JSON.stringify(V))) st.leaks++; // voto anônimo, sem contagem
       if (p.role !== "vendido" && "juiz" in V.g) st.leaks++;

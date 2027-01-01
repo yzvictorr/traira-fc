@@ -18,6 +18,7 @@ O **Jogo Comprado** agora faz parte do Traíra FC, com as mesmas regras. O segun
 ## Modo Jogo Comprado
 - Uma pessoa é o **técnico**, que todo mundo conhece e nunca é vendido. As outras recebem uma posição e um papel secreto: **ficha limpa** ou **vendido**.
 - A temporada tem até 5 jogos. Em cada um, o técnico escala, o elenco aprova ou veta, os titulares decidem em segredo se jogam pra ganhar ou entregam (só os vendidos podem), a partida passa ao vivo e a turma conversa na reunião.
+- **Dois tempos:** cada titular faz uma jogada por tempo. Dá para jogar sério, **ficar na cobertura** de alguém (metade da chance de salvar uma entrega na cara), **entregar na cara** ou, com 7 pessoas ou mais, **entregar na surdina** (falha metade das vezes, mas não deixa pista). Só os vendidos entregam, e no máximo uma vez por jogo. No intervalo aparece quantos lances suspeitos houve. Quem cria a sala pode desligar. Testes: `node tests/tempos.js` e a simulação `node tests/equilibrio.js`.
 - As vagas que sobram no time ficam com jogadores reais do clube. Eles nunca são vendidos nem aparecem nas manchetes.
 - A votação da escalação é anônima: só aparece se ela foi aprovada ou vetada, sem quantos nem quem, na partida e no replay.
 - O time vence com **3 vitórias**. Os vendidos vencem com **3 derrotas** ou **5 vetos seguidos**.
@@ -53,6 +54,18 @@ No fim, o **Replay da máfia** conta jogo a jogo quem entregou, quem mentiu e qu
 ## Extras
 Convite por link ou QR code, chat, modo streamer (esconde o código e o papel), dicas na primeira partida, revanche com um toque, prêmios e imagem do resultado para o grupo.
 
+## Como jogar e novidades 📖
+O botão de regras abre o guia do jogo: a partida passo a passo, um exemplo, dicas e as regras completas. O megafone no topo da página inicial mostra o que mudou em cada atualização, com um ponto vermelho enquanto houver novidade não vista.
+- `src/guia-texto.js`: os textos do guia deste jogo.
+- `src/novidades.json`: a lista de atualizações, da mais nova para a mais antiga. **Toda publicação ganha uma entrada aqui**: `d` é a data, `t` o título e `i` os itens. O `build.py` copia para `docs/novidades.json`, que a Central da Resenha lê.
+- `src/guia.js`: a janela, igual nos 9 jogos. Mudou num, copie para os outros.
+
+## Conta e ranking da resenha 🏅
+O login (Discord ou Google) é feito uma vez na Central e vale aqui. Quando a partida acaba, o servidor da sala manda o resultado para o servidor de contas, que fica no Prancheta, e a tela mostra os pontos. Sem conta dá para jogar igual, só não pontua.
+- `src/placar.js`: diz quem ganhou neste jogo. `src/conta-sala.js` (servidor) e `src/conta.js` (site) são iguais nos jogos com conta: mudou num, copie para os outros.
+- A ligação com o Prancheta é interna do Cloudflare (`services`, no `wrangler.jsonc`), sem endereço na internet. **O servidor do Prancheta precisa ser publicado antes**, senão a publicação deste falha.
+- As regras dos pontos estão no README do Prancheta. Teste: `node tests/test_contas.js`, lá.
+
 ## Logo
 Uma traíra com faixa de capitão e uma nota na boca. A marca fica em `src/marca.svg` e o ícone em `src/logo.svg`, com as versões em PNG em `src/icons/`.
 
@@ -64,3 +77,7 @@ Uma traíra com faixa de capitão e uma nota na boca. A marca fica em `src/marca
 - Modos em breve: a lista `EM_BREVE`, em `src/clubes.js`, bloqueia um modo no site e no servidor. Hoje está vazia: os dois modos estão liberados.
 - Testes: `node tests/sala.js`, `node tests/comprado.js 200`, `node tests/equilibrio.js 200 4 8` (mede a % de vitória dos vendidos) e `node tests/rebaixados.js 20 10`.
 - O site fica na Vercel (pasta `docs`) e as salas no Cloudflare Workers (`wrangler.jsonc`). O servidor continua com o nome `jogo-comprado-salas`. O endereço antigo, jogo-comprado.vercel.app, leva para o novo (`vercel.json`).
+
+## Visual e modo streamer 🎨
+- O visual novo fica em `src/pele.css` e `src/pele.js`, por cima do estilo de base. 
+- **Modo streamer:** além do código da sala, cobre o papel, o que só você sabe, as funções, os votos, a delação e o trabalho sujo do Rebaixados. Tocar na tampa mostra por 3 segundos. A lista fica em `src/segredos-lista.js` e o resto em `src/segredo.js`, igual nos jogos que usam. As opções da jogada ficam iguais para todo mundo, então a tela não diz quem está vendido.
