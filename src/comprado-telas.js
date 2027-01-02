@@ -172,7 +172,7 @@ function cMudou(a) {
     cenao({ cls: m ? "maf" : "tit", sm: m ? "Quem estava vendido" : "Campeão da temporada", b: m ? "A máfia venceu" : Q().n, i: S.win.reason, gente: m ? V : gente().filter(p => p.role !== "vendido"), ms: 5200 }); return; }
   if (!g || a.phase !== "game") { UI.virou = false; ["pick", "news", "lei", "cpi"].forEach(k => UI["s" + k] = []); return; }
   if (g.step === G.step) { if (G.step === "vote" && Object.keys(G.votes).length !== Object.keys(g.votes).length) SOM.clique(); return; }
-  verPapel() = 0; UI["spick"] = []; UI.snews = []; UI.slei = []; if (cel()) scrollTo(0, 0);
+  UI.espia = 0; UI["spick"] = []; UI.snews = []; UI.slei = []; if (cel()) scrollTo(0, 0);
   const faixa = (sm, b, cr, ms) => cena(`<div class="cart ${cr ? "cr" : ""}"><small>${sm}</small><b>${b}</b></div>`, ms || 2000);
   if (g.step === "vote") { const L = G.last; faixa("O vestiário decidiu", L.ok ? "Escalação aprovada" : "Escalação vetada", !L.ok); (L.ok ? SOM.bom : SOM.ruim)(); }
   else if (G.step === "pick") { const O = adv(G.opps[G.m % G.opps.length]); faixa(`Jogo ${G.m + 1} de 5`, "Contra " + esc(O.n)); SOM.apito(); }
